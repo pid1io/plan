@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 )
 
 func put(t *testing.T, dir, name, body string) {
@@ -77,5 +78,26 @@ func TestDetectDockerfile(t *testing.T) {
 	info := Detect(dir)
 	if info.Kind != "go" || info.Dockerfile != "Dockerfile" || info.DockerPort != 9090 {
 		t.Fatalf("%+v", info)
+	}
+}
+
+// The web app runs detection on a repository it downloaded, held in memory.
+func TestDetectFS(t *testing.T) {
+	fsys := fstest.MapFS{
+		"go.mod":              {Data: []byte("module example.com/shop\n")},
+		"cmd/api/main.go":     {Data: []byte("package main\nfunc main(){ _ = \":7070\" }\nvar a = http.Server{Addr: \":7070\"}\n")},
+		"cmd/migrate/main.go": {Data: []byte("package main\nfunc main(){}\n")},
+		"Dockerfile":          {Data: []byte("FROM scratch\nEXPOSE 7070\n")},
+	}
+	info := DetectFS(fsys, "Shop Repo")
+	if info.Kind != "go" || info.Name != "shop" || info.Main != "./cmd/api" || len(info.Mains) != 2 || info.Port != 7070 || info.DockerPort != 7070 {
+		t.Fatalf("%+v", info)
+	}
+	f := info.Fields()
+	if f["main"] != "./cmd/api" || f["dockerfile"] != "Dockerfile" || f["dockerport"] != "7070" || f["port"] != "7070" || f["start"] != "" {
+		t.Fatalf("%v", f)
+	}
+	if n := DetectFS(fstest.MapFS{}, "My Thing").Name; n != "my-thing" {
+		t.Fatalf("fallback name %q", n)
 	}
 }

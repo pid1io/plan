@@ -12,16 +12,15 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/pid1io/plan/config"
 	"github.com/pid1io/plan/internal/deploy"
 	"github.com/pid1io/plan/internal/local"
-	"github.com/pid1io/plan/internal/project"
 	"github.com/pid1io/plan/internal/run"
 	"github.com/pid1io/plan/internal/tools"
 	"github.com/pid1io/plan/internal/ui"
+	"github.com/pid1io/plan/project"
 )
 
 // WebURL is the web app where plans are built (set by main from
@@ -191,22 +190,8 @@ func BuildPlan(dir string) error {
 // PlanLink is the web app's new-plan page, with the project's details.
 func PlanLink(info project.Info) string {
 	q := url.Values{}
-	q.Set("name", info.Name)
-	q.Set("kind", info.Kind)
-	q.Set("port", strconv.Itoa(info.Port))
-	if info.Kind == "go" && info.Main != "" {
-		q.Set("main", info.Main)
-	}
-	if info.Kind != "go" {
-		q.Set("build", info.Build)
-		q.Set("start", info.Start)
-		q.Set("packages", strings.Join(info.Packages, " "))
-	}
-	if info.Dockerfile != "" {
-		q.Set("dockerfile", info.Dockerfile)
-		if info.DockerPort > 0 {
-			q.Set("dockerport", strconv.Itoa(info.DockerPort))
-		}
+	for k, v := range info.Fields() {
+		q.Set(k, v)
 	}
 	return strings.TrimRight(WebURL, "/") + "/#/new?" + q.Encode()
 }

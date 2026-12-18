@@ -16,11 +16,11 @@ import (
 	"github.com/pid1io/plan/internal/deploy"
 	"github.com/pid1io/plan/internal/gui"
 	"github.com/pid1io/plan/internal/local"
-	"github.com/pid1io/plan/internal/project"
 	"github.com/pid1io/plan/internal/run"
 	"github.com/pid1io/plan/internal/tools"
 	"github.com/pid1io/plan/internal/ui"
 	"github.com/pid1io/plan/internal/wizard"
+	"github.com/pid1io/plan/project"
 )
 
 var version = "dev" // set with -ldflags "-X main.version=..."

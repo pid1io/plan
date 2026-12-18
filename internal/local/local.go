@@ -17,10 +17,10 @@ import (
 
 	"github.com/pid1io/plan/config"
 	"github.com/pid1io/plan/internal/mdns"
-	"github.com/pid1io/plan/internal/project"
 	"github.com/pid1io/plan/internal/run"
 	"github.com/pid1io/plan/internal/tools"
 	"github.com/pid1io/plan/internal/ui"
+	"github.com/pid1io/plan/project"
 	"github.com/pid1io/plan/secrets"
 )
 

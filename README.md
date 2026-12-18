@@ -111,6 +111,10 @@ app and pid1plan always agree on what a plan can say.
 - **Started from your project.** `pid1plan plan` opens the web app with what it found in
   the project: its name, kind, port, start command and Dockerfile. They travel in the part of
   the link after `#`, which browsers never send to a server.
+- **Or from your repository.** The first step can also sign in to GitHub or GitLab, read-only,
+  and fill in the same answers from the project's repository (the entry point too, with a choice
+  when there are several programs). It uses this repository's [`project`](project) package, so the
+  answers match `pid1plan plan`'s. It reads the repository once, in memory, and keeps no copy.
 - **No cloud access.** The web app can't see your accounts, so it offers fixed lists (regions,
   sizes with typical prices). pid1 Plan looks up the exact server type and price when it
   applies the plan, and shows them before anything is created.

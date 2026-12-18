@@ -44,9 +44,11 @@ error and doc should read that way:
   (`apply CODE`, `GET /api/apply/CODE` on the web app) or reads `deployablerepo.yaml`, gets accounts
   ready (`prepare`: sign-in, creating a Google Cloud project, billing, the Azure subscription), then
   runs `deploy.Run`. Don't add plan-building questions to the program: they belong in the web app.
-- `config` (the plan file format and `config.Validate`) and `secrets` (stores and the kinds of
-  generated secrets) are public packages because the web app imports them: that's how both parts
-  agree on what a plan can say. Changing them changes the web app's contract: keep old plan files
+- `config` (the plan file format and `config.Validate`), `secrets` (stores and the kinds of
+  generated secrets) and `project` (detecting what kind of app a project is, from any `fs.FS`)
+  are public packages because the web app imports them: that's how both parts agree on what a plan
+  can say, and fill in a plan the same way from a local folder (`pid1plan plan`) or a GitHub or
+  GitLab repository (the web app). `Info.Fields` is the shared form of what detection found. Changing them changes the web app's contract: keep old plan files
   loading, and tell the user the web app needs updating to the new version of this module.
 - The program never sends secret values to the web app, and plans hold secret names only.
 
