@@ -1,0 +1,104 @@
+# A pid1 Plan deployment plan (an annotated example). The web app writes this file
+# for you; you can also write or change it by hand. Save it in your project
+# as deployablerepo.yaml, then:
+# Apply with:   pid1plan apply
+# Preview with: pid1plan apply --plan
+#
+# Each run checks what already exists (server, firewall, IP, DNS, secrets)
+# and creates only what is missing, then ships a new release and restarts
+# the service. This file holds secret NAMES only: values live in the secret
+# manager and you are asked for (or offered generated) values the first time.
+
+environment: prod
+
+app:
+  name: myapi                # lowercase, digits, dashes: used for the service, Linux user and resources
+  runtime: go                # go: cross-compiled here and uploaded as one binary
+  main: ./cmd/server         # Go package with func main
+  port: 8080                 # the app must listen here (it also gets $PORT)
+  health_path: /healthz
+  env:                       # plain, non-secret settings
+    LOG_LEVEL: info
+  # For other languages use runtime: command, e.g.
+  # runtime: command
+  # packages: [nodejs, npm]  # apt packages installed on the server
+  # build: npm ci && npm run build
+  # start: npm start
+  # A project with a Dockerfile can run as a container instead:
+  # runtime: docker
+  # dockerfile: Dockerfile   # relative to the project; the default
+
+provider: aws                # aws, gcp, azure, digitalocean, hetzner or ssh
+# hosting: server            # server (the default): a Linux server with the app behind Caddy.
+                             # managed: run the container (runtime: docker) on Cloud Run (gcp)
+                             # or App Platform (digitalocean); server.name names the service,
+                             # server.size picks its size, and the rest of server: is unused.
+
+aws:
+  region: us-east-1
+  # profile: prod            # AWS CLI profile; sign-in is interactive (SSO, keys or `aws login`)
+
+# gcp:
+#   project: my-project-id
+#   region: us-central1
+#   zone: us-central1-a
+
+# azure:
+#   subscription: 00000000-0000-0000-0000-000000000000
+#   location: eastus
+#   resource_group: myapi-prod-rg
+#   key_vault: kv-myapi-prod  # globally unique, 3-24 chars
+
+# digitalocean:              # API token: $DIGITALOCEAN_TOKEN, or asked for (never saved)
+#   region: nyc3             # nyc3, sfo3, ams3, fra1, lon1, sgp1, tor1, blr1, syd1
+
+# hetzner:                   # API token: $HCLOUD_TOKEN, or asked for (never saved)
+#   location: fsn1           # fsn1, nbg1, hel1, ash, hil, sin
+
+# ssh:                       # an existing Debian/Ubuntu server; nothing is provisioned
+#   host: 203.0.113.10
+#   port: 22
+
+server:
+  name: myapi-prod
+  size: small                # small, medium, large; or set instance_type directly. On
+                             # digitalocean and hetzner the cheapest type that fits and can be
+                             # ordered in the region is looked up (small: 1 vCPU, 2 GB; medium:
+                             # 2 vCPU, 4 GB; large: 2 vCPU, 8 GB), and disk_gb is the type's own.
+  arch: arm64                # amd64 or arm64
+  disk_gb: 20
+  ssh_key: ~/.ssh/id_ed25519 # private key; the .pub next to it is installed on the server
+  # user: ubuntu             # default: ubuntu (aws), deploy (gcp/azure/digitalocean/hetzner); required for ssh
+
+domain:
+  name: api.example.com
+  dns: aws                   # where the domain's DNS is hosted: aws (Route 53), gcp (Cloud DNS),
+                             # azure (Azure DNS) or manual. It needn't be the hosting provider:
+                             # a server on Azure or SSH can have its record in Route 53.
+                             # manual: you add the A record yourself (you're shown the IP).
+  zone: example.com          # the hosted zone the A record is created in (not needed for manual)
+  email: ops@example.com     # Let's Encrypt contact (optional)
+
+secrets:
+  store: aws                 # a cloud server: its own cloud (can be left out); it reads them
+                             # itself with its own identity. For ssh: server (kept only on the
+                             # server), or aws/gcp/azure (kept there and copied to the server on
+                             # each deploy: the server can't read them itself, so changes reach
+                             # it only when you deploy again).
+  items:
+    - name: DATABASE_URL
+      description: Postgres connection string
+    - name: SESSION_KEY
+      generate: hex64        # offered as the default generator
+    - name: JWT_SECRET
+      generate: jwt
+    - name: STRIPE_API_KEY
+      description: from the Stripe dashboard
+
+# Monthly spending alert, created in the cloud's billing service before any
+# server. Clouds have no simple hard cap, so this emails you at 50%, 80% and
+# 100% of the amount, and when the month is forecast to go over.
+# (Azure free accounts also have a spending limit that stops paid services.)
+budget:
+  monthly_amount: 25         # USD on AWS; your billing account's currency on Google Cloud and Azure
+  email: you@example.com     # AWS and Azure send alerts here; Google alerts the billing account's admins

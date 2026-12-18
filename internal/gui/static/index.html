@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pid1 Plan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6fed'/%3E%3Cpath d='M9 18l7-9 7 9h-4v6h-6v-6z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<script src="how.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span>pid1 Plan<span class="tagline">a friendly guide from your project to a running app</span></div>
+  <div class="project" id="project"></div>
+  <div class="conn" id="conn" hidden>Reconnecting…</div>
+  <button class="ghost" id="quit" type="button">Quit</button>
+</header>
+<div class="test-banner" role="note"><strong>Early test version.</strong> It isn't ready for production yet, so read each plan before you say yes: nothing that costs money is created until you do.</div>
+<div class="layout">
+  <nav class="roadmap" id="roadmap" aria-label="Progress"></nav>
+  <main>
+    <section class="card" id="card" aria-live="polite"></section>
+    <div id="how-slot"></div>
+    <section class="console" id="console" hidden>
+      <div class="console-head">
+        <strong>The command above is waiting for you</strong>
+        <span>Answer its prompts here, as you would in a terminal. Sign-in pages open in your browser.</span>
+      </div>
+      <form id="console-form" autocomplete="off">
+        <input id="console-input" type="text" spellcheck="false" aria-label="Input for the running command">
+        <label class="hide-toggle"><input type="checkbox" id="console-hide"> Hide typing</label>
+        <button type="submit">Send</button>
+        <button type="button" class="ghost" id="console-cancel">Cancel command</button>
+      </form>
+    </section>
+    <details class="activity" id="activity" open>
+      <summary>Activity</summary>
+      <div class="log" id="log"></div>
+    </details>
+  </main>
+</div>
+</body>
+</html>
